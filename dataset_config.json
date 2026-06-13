@@ -1,0 +1,17 @@
+{
+    "tvd_model": "C:\\AI_Traffic_Violation_Detector\\yolov8n.pt",
+    "helmet_model": null,
+    "video_files": [
+        "sample_video1.mp4"
+    ],
+    "tvd_classes": {
+        "0": "No Helmet",
+        "1": "Triple Riding",
+        "2": "Using Mobile",
+        "3": "Wheeling"
+    },
+    "helmet_classes": {
+        "0": "WithHelmet",
+        "1": "WithoutHelmet"
+    }
+}

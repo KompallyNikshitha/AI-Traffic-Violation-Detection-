@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Traffic Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>🚦 Smart Traffic Monitoring Dashboard</h1>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Violations</h3>
+            <div id="total-violations" class="stat-number">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>Today's Violations</h3>
+            <div id="today-violations" class="stat-number">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>Top Violation Type</h3>
+            <div id="top-type" class="stat-text">-</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <input type="text" id="search" placeholder="Search by ID, type or time...">
+        <select id="type-filter">
+            <option value="">All Types</option>
+        </select>
+        <button onclick="loadViolations()">Filter</button>
+    </div>
+
+    <!-- Video -->
+    <div class="video-section">
+        <h2>📹 Video</h2>
+        <video width="800" controls>
+            <source src="/video" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+
+    <!-- Violations Table -->
+    <h2>🚨 Violations <span id="violation-count">(0)</span></h2>
+    <div class="table-container">
+        <table id="violations-table">
+            <thead>
+                <tr>
+                    <th>Violation ID</th>
+                    <th>Type</th>
+                    <th>Vehicle ID</th>
+                    <th>Time</th>
+                    <th>Evidence</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <button onclick="changePage(-1)" id="prev-btn">Previous</button>
+        <span id="page-info"></span>
+        <button onclick="changePage(1)" id="next-btn">Next</button>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts">
+        <div>
+            <h3>Hourly Violations (24h)</h3>
+            <canvas id="hourly-chart"></canvas>
+        </div>
+        <div>
+            <h3>Daily Trend (7 days)</h3>
+            <canvas id="daily-chart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const perPage = 12;
+        let totalViolations = 0;
+        let hourlyChart, dailyChart;
+
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const stats = await res.json();
+                
+                document.getElementById('total-violations').textContent = stats.total;
+                document.getElementById('today-violations').textContent = stats.today;
+                const top = Object.entries(stats.type_counts)[0];
+                document.getElementById('top-type').textContent = top ? `${top[0]} (${top[1]})` : 'None';
+
+                // Type filter
+                const select = document.getElementById('type-filter');
+                Array.from(select.options).forEach(o => o.remove());
+                const allOpt = new Option('All Types', '');
+                select.add(allOpt);
+                Object.entries(stats.type_counts).forEach(([type, count]) => {
+                    const opt = new Option(`${type} (${count})`, type);
+                    select.add(opt);
+                });
+
+                updateCharts(stats);
+            } catch(e) {
+                console.error('Stats load error:', e);
+            }
+        }
+
+        async function loadViolations(page = 1, typeFilter = '', searchTerm = '') {
+            try {
+                const params = new URLSearchParams({page, per_page: perPage, type: typeFilter, search: searchTerm});
+                const res = await fetch(`/api/violations?${params}`);
+                const data = await res.json();
+                
+                totalViolations = data.total;
+                currentPage = data.page;
+                
+                updateTable(data.violations);
+                updatePagination();
+                document.getElementById('violation-count').textContent = ` (${totalViolations})`;
+            } catch(e) {
+                console.error('Violations load error:', e);
+            }
+        }
+
+        function updateTable(data) {
+            const tbody = document.querySelector('#violations-table tbody');
+            tbody.innerHTML = '';
+            data.forEach(v => {
+                const row = tbody.insertRow();
+                const vid = v.violation_id || v.track_id || 'N/A';
+                row.innerHTML = `
+                    <td>${vid}</td>
+                    <td>${v.violation_type}</td>
+                    <td>${v.track_id}</td>
+                    <td>${v.timestamp}</td>
+                    <td>
+                        <img src="/images/${v.image_path}" style="width:100px;height:60px;object-fit:cover;border-radius:5px;border:2px solid #10b981;" 
+                             onerror="this.style.display='none';this.parentNode.innerHTML='<span>No image</span>';">
+                    </td>
+                `;
+            });
+        }
+
+        function updatePagination() {
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${Math.ceil(totalViolations / perPage)}`;
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage * perPage >= totalViolations;
+        }
+
+        function changePage(delta) {
+            const newPage = Math.max(1, currentPage + delta);
+            loadViolations(newPage, document.getElementById('type-filter').value, document.getElementById('search').value);
+        }
+
+        function updateCharts(stats) {
+            const hourlyCtx = document.getElementById('hourly-chart').getContext('2d');
+            if (hourlyChart) hourlyChart.destroy();
+            hourlyChart = new Chart(hourlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(stats.hourly || {}),
+                    datasets: [{
+                        label: 'Violations',
+                        data: Object.values(stats.hourly || {}),
+                        backgroundColor: '#10b981'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            const dailyCtx = document.getElementById('daily-chart').getContext('2d');
+            if (dailyChart) dailyChart.destroy();
+            dailyChart = new Chart(dailyCtx, {
+                type: 'line',
+                data: {
+                    labels: stats.daily_trend.map(d => d.date),
+                    datasets: [{
+                        label: 'Daily',
+                        data: stats.daily_trend.map(d => d.count),
+                        borderColor: '#3b82f6',
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        // Events
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            loadViolations();
+
+            document.getElementById('search').addEventListener('input', debounce((e) => {
+                loadViolations(1, document.getElementById('type-filter').value, e.target.value);
+            }, 300));
+
+            document.getElementById('type-filter').addEventListener('change', (e) => {
+                loadViolations(1, e.target.value, document.getElementById('search').value);
+            });
+        });
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+    </script>
+</body>
+</html>

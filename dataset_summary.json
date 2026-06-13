@@ -1,0 +1,13 @@
+{
+    "yolo_dataset": "C:\\AI_Traffic_Violation_Detector\\yolo_dataset",
+    "yaml": "C:\\AI_Traffic_Violation_Detector\\yolo_dataset\\data.yaml",
+    "train_images": 105,
+    "val_images": 19,
+    "classes": {
+        "0": "No_Helmet",
+        "1": "With_Helmet",
+        "2": "Rider"
+    },
+    "nc": 3,
+    "model_path": "C:\\AI_Traffic_Violation_Detector\\runs\\detect\\violation_model\\weights\\best.pt"
+}

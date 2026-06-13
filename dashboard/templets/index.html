@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Traffic Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>🚦 Smart Traffic Monitoring Dashboard</h1>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Violations</h3>
+            <div id="total-violations" class="stat-number">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>Today's Violations</h3>
+            <div id="today-violations" class="stat-number">0</div>
+        </div>
+        <div class="stat-card">
+            <h3>Top Violation Type</h3>
+            <div id="top-type" class="stat-text">-</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters">
+        <input type="text" id="search" placeholder="Search by ID, type or time...">
+        <select id="type-filter">
+            <option value="">All Types</option>
+        </select>
+        <button onclick="loadViolations()">Filter</button>
+    </div>
+
+    <!-- Video -->
+    <div class="video-section">
+        <h2>📹 Live Video</h2>
+        <video width="800" controls>
+            <source src="/video" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Violations Table -->
+    <h2>🚨 Violations <span id="violation-count">(0)</span></h2>
+    <div class="table-container">
+        <table id="violations-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Vehicle Track</th>
+                    <th>Time</th>
+                    <th>Evidence</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination">
+        <button onclick="changePage(-1)" id="prev-btn">Previous</button>
+        <span id="page-info"></span>
+        <button onclick="changePage(1)" id="next-btn">Next</button>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts">
+        <canvas id="hourly-chart" width="400" height="200"></canvas>
+        <canvas id="daily-chart" width="400" height="200"></canvas>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        let perPage = 10;
+        let totalViolations = 0;
+        let violationsData = [];
+        let hourlyChart, dailyChart;
+
+        async function loadStats() {
+            const response = await fetch('/api/stats');
+            const stats = await response.json();
+            
+            document.getElementById('total-violations').textContent = stats.total;
+            document.getElementById('today-violations').textContent = stats.today;
+            const topType = Object.entries(stats.type_counts)[0];
+            document.getElementById('top-type').textContent = topType ? topType[0] + ' (' + topType[1] + ')' : 'None';
+            
+            // Update type filter
+            const select = document.getElementById('type-filter');
+            select.innerHTML = '<option value="">All Types</option>';
+            Object.keys(stats.type_counts).forEach(type => {
+                const option = document.createElement('option');
+                option.value = type;
+                option.textContent = type + ' (' + stats.type_counts[type] + ')';
+                select.appendChild(option);
+            });
+            
+            updateCharts(stats);
+        }
+
+        async function loadViolations(page = 1, type = '', search = '') {
+            const params = new URLSearchParams({
+                page: page,
+                per_page: perPage,
+                type: type,
+                search: search
+            });
+            const response = await fetch(`/api/violations?${params}`);
+            const data = await response.json();
+            
+            violationsData = data.violations;
+            totalViolations = data.total;
+            currentPage = data.page;
+            
+            updateTable();
+            updatePagination();
+            document.getElementById('violation-count').textContent = `(${data.total})`;
+        }
+
+        function updateTable() {
+            const tbody = document.querySelector('#violations-table tbody');
+            tbody.innerHTML = '';
+            
+            violationsData.forEach(v => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${v.violation_id || v.track_id || '-'}</td>
+                    <td>${v.violation_type}</td>
+                    <td>${v.track_id}</td>
+                    <td>${v.timestamp}</td>
+                    <td><img src="/images/${v.image_path}" width="100" onerror="this.src='https://via.placeholder.com/100?text=No+Image'"></td>
+                `;
+            });
+        }
+
+        function updatePagination() {
+            document.getElementById('page-info').textContent = `Page ${currentPage} of ${Math.ceil(totalViolations / perPage)}`;
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage * perPage >= totalViolations;
+        }
+
+        function changePage(delta) {
+            const newPage = currentPage + delta;
+            if (newPage < 1) return;
+            loadViolations(newPage, document.getElementById('type-filter').value, document.getElementById('search').value);
+        }
+
+        function updateCharts(stats) {
+            // Hourly chart
+            const hourlyCtx = document.getElementById('hourly-chart').getContext('2d');
+            if (hourlyChart) hourlyChart.destroy();
+            hourlyChart = new Chart(hourlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(stats.hourly),
+                    datasets: [{ label: 'Violations', data: Object.values(stats.hourly), backgroundColor: '#10b981' }]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+
+            // Daily trend
+            const dailyCtx = document.getElementById('daily-chart').getContext('2d');
+            if (dailyChart) dailyChart.destroy();
+            dailyChart = new Chart(dailyCtx, {
+                type: 'line',
+                data: {
+                    labels: stats.daily_trend.map(d => d.date),
+                    datasets: [{ label: 'Daily', data: stats.daily_trend.map(d => d.count), borderColor: '#3b82f6' }]
+                },
+                options: { scales: { y: { beginAtZero: true } } }
+            });
+        }
+
+        // Event listeners
+        document.getElementById('search').addEventListener('input', (e) => {
+            loadViolations(1, document.getElementById('type-filter').value, e.target.value);
+        });
+
+        document.getElementById('type-filter').addEventListener('change', (e) => {
+            loadViolations(1, e.target.value, document.getElementById('search').value);
+        });
+
+        document.getElementById('filter-btn').onclick = () => loadViolations();
+
+        // Initial load
+        loadStats();
+        loadViolations();
+    </script>
+</body>
+</html>

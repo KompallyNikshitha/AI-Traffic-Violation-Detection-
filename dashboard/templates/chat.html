@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Traffic Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-800 min-h-screen p-8">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-4xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-500 mb-8">🤖 Traffic Violation Chatbot</h1>
+        <p class="text-center text-slate-400 mb-8">Ask about violations, e.g. "red honda car overspeeding" or "recent signal jumps"</p>
+        
+        <div id="chat-container" class="bg-slate-800/50 backdrop-blur-xl border border-slate-700 rounded-2xl p-6 h-96 overflow-y-auto mb-4 space-y-4"></div>
+        
+        <div class="flex gap-2">
+            <input id="chat-input" type="text" placeholder="Type your query..." class="flex-1 bg-slate-700/50 border border-slate-600 rounded-xl px-4 py-3 text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+            <button onclick="sendMessage()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-200 shadow-lg hover:shadow-xl">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const chatInput = document.getElementById('chat-input');
+
+        function addMessage(role, content) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = role === 'user' ? 
+                'flex justify-end mb-4' : 
+                'flex justify-start mb-4';
+            
+            const bubble = document.createElement('div');
+            bubble.className = role === 'user' ? 
+                'bg-emerald-500 text-white px-4 py-3 rounded-2xl rounded-tr-none max-w-xs shadow-lg' : 
+                'bg-slate-700 text-white px-4 py-3 rounded-2xl rounded-tl-none max-w-xs shadow-lg';
+            
+            bubble.innerHTML = content;
+            messageDiv.appendChild(bubble);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const query = chatInput.value.trim();
+            if (!query) return;
+            
+            addMessage('user', query);
+            chatInput.value = '';
+            
+            addMessage('assistant', '<div class="text-emerald-400"><div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white inline-block mr-2"></div>Searching...</div>');
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query: query, top_k: 5})
+                });
+                const data = await response.json();
+                
+                // Remove loading
+                chatContainer.lastChild.remove();
+                
+                if (data.error) {
+                    addMessage('assistant', `<span class="text-orange-400">${data.error}</span>`);
+                } else {
+                    let html = `<strong>Found ${data.results.length} matching violations:</strong><br><br>`;
+                    data.results.forEach(r => {
+                        html += `
+                            <div class="bg-slate-600 p-3 rounded-lg mb-2">
+                                <div><strong>${r.violation.violation_type}</strong> - Track ${r.violation.track_id}</div>
+                                <div class="text-sm text-slate-300">${r.violation.timestamp}</div>
+                                ${r.violation.vehicle_desc ? `<div class="text-emerald-400">Vehicle: ${r.violation.vehicle_desc}</div>` : ''}
+                                ${r.violation.image_path ? `<img src="/images/${r.violation.image_path}" class="w-24 h-16 object-cover rounded mt-1 border">` : ''}
+                                <div class="text-xs text-slate-500">Score: ${(r.score * 100).toFixed(1)}%</div>
+                            </div>
+                        `;
+                    });
+                    addMessage('assistant', html);
+                }
+            } catch (error) {
+                chatContainer.lastChild.remove();
+                addMessage('assistant', '<span class="text-red-400">Error: Could not connect to search service</span>');
+            }
+        }
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        // Welcome message
+        addMessage('assistant', '<div class="text-emerald-400"><strong>Welcome!</strong> I can search violations by vehicle description (e.g. "red honda car") or type. Try "show recent overspeeding" or "blue motorcycle signal jump"!</div>');
+    </script>
+</body>
+</html>

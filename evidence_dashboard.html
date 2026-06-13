@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Traffic Violation Evidence — 16 Records</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0c10;--s1:#111318;--s2:#161a22;--bd:#1e2330;--tx:#e8eaf0;--mu:#5a6070;
+  --ac:#ff3c3c;--gn:#00e676;--f:'Rajdhani',sans-serif;--m:'JetBrains Mono',monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);background:var(--bg);color:var(--tx);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.06) 2px,rgba(0,0,0,.06) 4px)}
+header{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:58px;background:rgba(10,12,16,.92);border-bottom:1px solid var(--bd);backdrop-filter:blur(10px)}
+.logo{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.li{width:32px;height:32px;background:var(--ac);border-radius:6px;display:flex;align-items:center;
+  justify-content:center;font-size:1rem;box-shadow:0 0 14px rgba(255,60,60,.35)}
+.hr{display:flex;align-items:center;gap:1.2rem;font-family:var(--m);font-size:.68rem;color:var(--mu)}
+.live{display:flex;align-items:center;gap:6px;color:var(--gn)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gn);box-shadow:0 0 6px var(--gn);
+  animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+
+.sbar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;padding:.9rem 2rem;
+  background:var(--s1);border-bottom:1px solid var(--bd);position:relative;z-index:2}
+.tot{display:flex;flex-direction:column;margin-right:.5rem}
+.tn{font-size:2.3rem;font-weight:700;color:var(--ac);font-family:var(--m);
+  text-shadow:0 0 18px rgba(255,60,60,.4);line-height:1}
+.tl{font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.stat-pill{display:flex;align-items:center;gap:5px;padding:4px 11px;border:1px solid;
+  border-radius:100px;font-size:.76rem;font-weight:600;cursor:pointer;
+  background:rgba(0,0,0,.3);transition:all .2s}
+.stat-pill:hover{opacity:.75;transform:translateY(-1px)}
+.sn{font-family:var(--m);font-size:.88rem;font-weight:700}
+.sl{font-size:.72rem}
+
+.toolbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.8rem 2rem;
+  background:var(--s2);border-bottom:1px solid var(--bd);position:relative;z-index:2}
+.fb{display:flex;align-items:center;gap:5px;padding:5px 11px;background:transparent;
+  border:1px solid var(--bd);border-radius:6px;color:var(--mu);font-family:var(--f);
+  font-size:.78rem;font-weight:600;cursor:pointer;transition:all .18s;--ac2:var(--ac)}
+.fb span{font-family:var(--m);font-size:.68rem;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:3px}
+.fb:hover,.fb.active{background:color-mix(in srgb,var(--ac) 12%,transparent);border-color:var(--ac);color:var(--ac)}
+.sw{margin-left:auto;position:relative}
+.sw input{background:var(--bg);border:1px solid var(--bd);border-radius:6px;color:var(--tx);
+  font-family:var(--m);font-size:.74rem;padding:5px 10px 5px 28px;width:200px;outline:none;transition:border-color .2s}
+.sw input:focus{border-color:var(--ac)}
+.si{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:.76rem}
+
+.gw{padding:1.6rem 2rem;position:relative;z-index:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.1rem}
+
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:10px;overflow:hidden;
+  transition:transform .22s,box-shadow .22s,border-color .22s;animation:fu .35s both}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,.5);border-color:rgba(255,60,60,.3)}
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.cimg{width:100%;aspect-ratio:4/3;overflow:hidden;background:#0d0f14;position:relative}
+.ci{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s;cursor:zoom-in}
+.card:hover .ci{transform:scale(1.04)}
+.nomg{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
+  color:var(--mu);font-size:.76rem;background:#0d0f14}
+.cbadge{margin:9px 11px 3px;display:inline-block;padding:3px 9px;border-radius:4px;
+  font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#fff}
+.cinfo{padding:3px 11px 13px}
+.cr{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0;
+  border-bottom:1px solid rgba(255,255,255,.04)}
+.cr:last-child{border-bottom:none}
+.cl{font-size:.60rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.cv{font-family:var(--m);font-size:.70rem;color:var(--tx);max-width:67%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cv.plate{color:#ffd740;font-weight:600}
+.cv.time{color:#80cbc4}
+.cv.fn{font-size:.60rem;color:#3a4050}
+
+.empty{grid-column:1/-1;text-align:center;padding:4rem;color:var(--mu);
+  font-size:1rem;letter-spacing:.08em;line-height:2.2}
+
+/* Modal */
+.modal{display:none;position:fixed;inset:0;z-index:999;
+  background:rgba(0,0,0,.9);align-items:center;justify-content:center}
+.modal.on{display:flex}
+.modal img{max-width:92vw;max-height:88vh;border-radius:8px;
+  box-shadow:0 24px 80px rgba(0,0,0,.7)}
+.mcl{position:absolute;top:14px;right:18px;font-size:1.7rem;
+  color:#fff;cursor:pointer;background:none;border:none;opacity:.7;transition:opacity .2s}
+.mcl:hover{opacity:1}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="modal" id="modal" onclick="closeModal()">
+  <button class="mcl">✕</button>
+  <img id="mimg" src="" alt="Evidence">
+</div>
+
+<header>
+  <div class="logo">
+    <div class="li">🚦</div>
+    <div>
+      <div>Traffic Violation Evidence</div>
+      <div style="font-size:.56rem;font-weight:400;color:var(--mu);letter-spacing:.15em">SIGCE AI DETECTOR</div>
+    </div>
+  </div>
+  <div class="hr">
+    <div class="live"><div class="dot"></div>LIVE</div>
+    <div id="clk"></div>
+    <div style="color:var(--gn)">16 RECORDS LOADED</div>
+  </div>
+</header>
+
+<div class="sbar">
+  <div class="tot">
+    <div class="tn" id="vc">16</div>
+    <div class="tl">Violations</div>
+  </div>
+  <div class="stat-pill" style="border-color:#ff8c00;color:#ff8c00" data-filter="No Helmet"><span>🪖</span><span class="sn">10</span><span class="sl">No Helmet</span></div><div class="stat-pill" style="border-color:#cc00ff;color:#cc00ff" data-filter="Speeding"><span>⚡</span><span class="sn">6</span><span class="sl">Speeding</span></div>
+</div>
+
+<div class="toolbar">
+  <button class="fb active" data-f="all">All <span>16</span></button><button class="fb" data-f="No Helmet" style="--ac:#ff8c00">🪖 No Helmet <span>10</span></button><button class="fb" data-f="Speeding" style="--ac:#cc00ff">⚡ Speeding <span>6</span></button>
+  <div class="sw">
+    <span class="si">🔍</span>
+    <input type="text" id="srch" placeholder="ID / plate / type…">
+  </div>
+</div>
+
+<div class="gw">
+  <div class="grid" id="grid"><div class="card" data-type="Speeding" data-tid="275" style="animation-delay:0.00s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#cc00ff">⚡ Speeding</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#275</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 02:02:41</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_275_Speeding_1774902761458.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="226" style="animation-delay:0.03s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#226</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 02:01:42</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_226_No_Helmet_1774902702616.jpg</span></div>
+  </div>
+</div><div class="card" data-type="Speeding" data-tid="226" style="animation-delay:0.06s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#cc00ff">⚡ Speeding</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#226</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 02:01:38</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_226_Speeding_1774902698397.jpg</span></div>
+  </div>
+</div><div class="card" data-type="Speeding" data-tid="188" style="animation-delay:0.09s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#cc00ff">⚡ Speeding</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#188</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 02:00:26</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_188_Speeding_1774902626695.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="163" style="animation-delay:0.12s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#163</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:59:45</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_163_No_Helmet_1774902585423.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="89" style="animation-delay:0.15s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#89</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:58:14</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_89_No_Helmet_1774902494201.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="82" style="animation-delay:0.18s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#82</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:58:10</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_82_No_Helmet_1774902490201.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="78" style="animation-delay:0.21s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#78</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:57:52</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_78_No_Helmet_1774902472698.jpg</span></div>
+  </div>
+</div><div class="card" data-type="Speeding" data-tid="76" style="animation-delay:0.24s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#cc00ff">⚡ Speeding</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#76</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:57:44</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_76_Speeding_1774902464275.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="76" style="animation-delay:0.27s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#76</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:57:42</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_76_No_Helmet_1774902462447.jpg</span></div>
+  </div>
+</div><div class="card" data-type="Speeding" data-tid="59" style="animation-delay:0.30s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#cc00ff">⚡ Speeding</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#59</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:57:03</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_59_Speeding_1774902423628.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="53" style="animation-delay:0.33s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#53</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:56:41</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_53_No_Helmet_1774902401437.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="42" style="animation-delay:0.36s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#42</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:56:26</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_42_No_Helmet_1774902386638.jpg</span></div>
+  </div>
+</div><div class="card" data-type="Speeding" data-tid="39" style="animation-delay:0.39s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#cc00ff">⚡ Speeding</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#39</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:56:18</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_39_Speeding_1774902378117.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="39" style="animation-delay:0.42s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#39</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:56:12</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_39_No_Helmet_1774902372961.jpg</span></div>
+  </div>
+</div><div class="card" data-type="No Helmet" data-tid="38" style="animation-delay:0.45s">
+  <div class="cimg"><div class="ci nomg">🖼️ Image not found</div></div>
+  <div class="cbadge" style="background:#ff8c00">🪖 No Helmet</div>
+  <div class="cinfo">
+    <div class="cr"><span class="cl">Track ID</span><span class="cv">#38</span></div>
+    <div class="cr"><span class="cl">Plate</span><span class="cv plate">—</span></div>
+    <div class="cr"><span class="cl">Time</span><span class="cv time">2026-03-31 01:56:11</span></div>
+    <div class="cr"><span class="cl">File</span><span class="cv fn">V_38_No_Helmet_1774902371753.jpg</span></div>
+  </div>
+</div></div>
+</div>
+
+<script>
+// Clock
+(function t(){document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false});setTimeout(t,1000)})();
+
+// Filter + search
+const cards=Array.from(document.querySelectorAll('.card'));
+const grid=document.getElementById('grid');
+const vc=document.getElementById('vc');
+let af='all',sq='';
+
+function apply(){
+  let v=0;
+  cards.forEach(c=>{
+    const tm=af==='all'||c.dataset.type===af;
+    const sm=!sq||c.dataset.tid.includes(sq)||c.dataset.type.toLowerCase().includes(sq)||
+      (c.querySelector('.cv.plate')?.textContent||'').toLowerCase().includes(sq);
+    c.style.display=(tm&&sm)?'':'none';
+    if(tm&&sm)v++;
+  });
+  vc.textContent=v;
+  let e=grid.querySelector('.efil');
+  if(v===0&&!e){e=document.createElement('div');e.className='empty efil';
+    e.innerHTML='No violations match your filter.';grid.appendChild(e);}
+  else if(v>0&&e){e.remove();}
+}
+
+document.querySelectorAll('.fb').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.fb').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');af=b.dataset.f;apply();
+  });
+});
+document.querySelectorAll('.stat-pill').forEach(p=>{
+  p.addEventListener('click',()=>{
+    af=af===p.dataset.filter?'all':p.dataset.filter;
+    document.querySelectorAll('.fb').forEach(b=>{
+      b.classList.toggle('active',b.dataset.f===af||(af==='all'&&b.dataset.f==='all'));
+    });apply();
+  });
+});
+document.getElementById('srch').addEventListener('input',e=>{sq=e.target.value.toLowerCase().trim();apply();});
+cards.forEach((c,i)=>{c.style.animationDelay=(i*.04)+'s';});
+
+// Lightbox
+function zoom(src){document.getElementById('mimg').src=src;document.getElementById('modal').classList.add('on');}
+function closeModal(){document.getElementById('modal').classList.remove('on');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>
